@@ -11,7 +11,7 @@ import asyncio
 import time
 from dataclasses import dataclass, field
 
-from typesafe_sdk import AsyncTypeSafeClient
+from typesafe_sdk import AsyncTypeSafeClient, RetryPolicy
 
 from fanpulse.prepare import is_usable, prepare
 from fanpulse.reddit import RawComment
@@ -19,7 +19,18 @@ from fanpulse.request import build_questions, build_state, chunks
 from fanpulse.results import Classification, cost_usd, records_from
 
 DEFAULT_BATCH_SIZE = 100
-DEFAULT_CONCURRENCY = 16
+
+# The binding rate limit is tokens per second, not requests per minute: a full
+# batch is ~22k tokens and the ceiling is 250k/s, so roughly 11 batches/sec.
+# Concurrency above ~12 spends the run getting 429s instead of answers.
+DEFAULT_CONCURRENCY = 10
+
+PATIENT_RETRY = RetryPolicy(
+    max_retries=8,
+    backoff_initial=1.0,
+    backoff_max=20.0,
+    timeout=180.0,
+)
 
 
 @dataclass
@@ -53,7 +64,9 @@ async def _classify_batch(
         state = build_state([prepare(c.body) for c in batch], context=context)
         questions = build_questions(len(batch))
         try:
-            response = await client.system_one(state=state, questions=questions)
+            response = await client.system_one(
+                state=state, questions=questions, retry=PATIENT_RETRY
+            )
         except Exception as exc:  # noqa: BLE001 - one bad batch must not kill the run
             stats.failed_batches += 1
             stats.errors.append(f"{type(exc).__name__}: {exc}")
