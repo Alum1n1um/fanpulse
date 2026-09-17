@@ -1,0 +1,586 @@
+<title>Bernabéu Pulse</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+  :root {
+    --ground:      #F3F5F8;
+    --panel:       #FFFFFF;
+    --panel-sunk:  #EDF0F5;
+    --rule:        #D8DEE8;
+    --ink:         #101722;
+    --ink-soft:    #43506310;
+    --muted:       #5F6E82;
+    --faint:       #8B99AC;
+
+    --euphoria:    #D98407;
+    --ref_blame:   #C93F30;
+    --abuse:       #A4458A;
+    --joke:        #2F8C67;
+    --tactical:    #5C748F;
+    --panic:       #4E5BD2;
+    --volume:      #C3CBD8;
+
+    --shadow: 0 1px 2px rgba(16,23,34,.06), 0 8px 24px rgba(16,23,34,.05);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --ground:      #0A0F16;
+      --panel:       #121A25;
+      --panel-sunk:  #0E151F;
+      --rule:        #222E3D;
+      --ink:         #E7EDF5;
+      --ink-soft:    #E7EDF510;
+      --muted:       #93A3B7;
+      --faint:       #6B7B90;
+
+      --euphoria:    #F5AE35;
+      --ref_blame:   #E85C4B;
+      --abuse:       #C566AB;
+      --joke:        #45B183;
+      --tactical:    #7F98B4;
+      --panic:       #7C88F0;
+      --volume:      #263243;
+
+      --shadow: 0 1px 2px rgba(0,0,0,.4), 0 10px 30px rgba(0,0,0,.35);
+    }
+  }
+  :root[data-theme="dark"] {
+    --ground:      #0A0F16;
+    --panel:       #121A25;
+    --panel-sunk:  #0E151F;
+    --rule:        #222E3D;
+    --ink:         #E7EDF5;
+    --ink-soft:    #E7EDF510;
+    --muted:       #93A3B7;
+    --faint:       #6B7B90;
+
+    --euphoria:    #F5AE35;
+    --ref_blame:   #E85C4B;
+    --abuse:       #C566AB;
+    --joke:        #45B183;
+    --tactical:    #7F98B4;
+    --panic:       #7C88F0;
+    --volume:      #263243;
+
+    --shadow: 0 1px 2px rgba(0,0,0,.4), 0 10px 30px rgba(0,0,0,.35);
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    background: var(--ground);
+    color: var(--ink);
+    font-family: "IBM Plex Sans", ui-sans-serif, system-ui, -apple-system, sans-serif;
+    font-size: 16px;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .wrap {
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: clamp(28px, 5vw, 64px) clamp(18px, 4vw, 40px) 96px;
+    display: flex;
+    flex-direction: column;
+    gap: clamp(36px, 5vw, 60px);
+  }
+
+  .eyebrow {
+    font-family: "IBM Plex Mono", ui-monospace, monospace;
+    font-size: 11px;
+    letter-spacing: .16em;
+    text-transform: uppercase;
+    color: var(--faint);
+  }
+
+  h1 {
+    font-family: Anton, "Arial Narrow", Impact, sans-serif;
+    font-weight: 400;
+    font-size: clamp(44px, 9vw, 92px);
+    line-height: .92;
+    letter-spacing: .005em;
+    text-transform: uppercase;
+    text-wrap: balance;
+    margin: 10px 0 0;
+  }
+
+  .standfirst {
+    max-width: 62ch;
+    color: var(--muted);
+    font-size: clamp(16px, 1.6vw, 18px);
+    margin: 18px 0 0;
+  }
+
+  /* ---------- headline numbers ---------- */
+  .figures {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 1px;
+    background: var(--rule);
+    border: 1px solid var(--rule);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+  .figure { background: var(--panel); padding: 20px 22px 18px; }
+  .figure b {
+    display: block;
+    font-family: Anton, "Arial Narrow", Impact, sans-serif;
+    font-weight: 400;
+    font-size: clamp(30px, 4.4vw, 44px);
+    line-height: 1;
+    letter-spacing: .01em;
+    font-variant-numeric: tabular-nums;
+  }
+  .figure span {
+    display: block;
+    margin-top: 9px;
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 10.5px;
+    letter-spacing: .13em;
+    text-transform: uppercase;
+    color: var(--faint);
+  }
+  .figure.accent b { color: var(--euphoria); }
+
+  /* ---------- chart ---------- */
+  .chartcard {
+    background: var(--panel);
+    border: 1px solid var(--rule);
+    border-radius: 3px;
+    box-shadow: var(--shadow);
+    padding: clamp(18px, 3vw, 28px);
+  }
+  .chart-head {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px 26px;
+    align-items: baseline;
+    justify-content: space-between;
+    margin-bottom: 22px;
+  }
+  .chart-title {
+    font-size: 17px;
+    font-weight: 600;
+    letter-spacing: -.01em;
+  }
+  .legend { display: flex; flex-wrap: wrap; gap: 6px 16px; }
+  .legend button {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    background: none;
+    border: 0;
+    padding: 3px 2px;
+    cursor: pointer;
+    font: inherit;
+    font-size: 12.5px;
+    color: var(--muted);
+    border-radius: 3px;
+  }
+  .legend button:focus-visible { outline: 2px solid var(--euphoria); outline-offset: 2px; }
+  .legend button[aria-pressed="false"] { opacity: .38; }
+  .legend i {
+    width: 11px; height: 11px; border-radius: 2px;
+    background: var(--swatch); display: inline-block;
+  }
+  .scroller { overflow-x: auto; }
+  svg { display: block; width: 100%; min-width: 620px; height: auto; }
+
+  .gridline { stroke: var(--rule); stroke-width: 1; }
+  .axis-text {
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 10px;
+    fill: var(--faint);
+  }
+  .marker-line { stroke: var(--ink); stroke-width: 1; stroke-dasharray: 2 3; opacity: .4; }
+  .marker-text {
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 10px;
+    fill: var(--muted);
+    letter-spacing: .04em;
+  }
+  .halftime { fill: var(--ink-soft); }
+  .vol-bar { fill: var(--volume); }
+  .hoverline { stroke: var(--ink); stroke-width: 1; opacity: .5; }
+
+  .readout {
+    margin-top: 14px;
+    min-height: 26px;
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 12px;
+    color: var(--muted);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 18px;
+    align-items: center;
+  }
+  .readout strong { color: var(--ink); font-weight: 500; }
+  .readout em { font-style: normal; color: var(--dot); }
+
+  /* ---------- moments ---------- */
+  .moments {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+    gap: 18px;
+  }
+  .moment {
+    background: var(--panel);
+    border: 1px solid var(--rule);
+    border-top: 3px solid var(--tone);
+    border-radius: 3px;
+    padding: 20px 20px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .moment h3 {
+    margin: 0;
+    font-family: Anton, "Arial Narrow", Impact, sans-serif;
+    font-weight: 400;
+    font-size: 23px;
+    letter-spacing: .015em;
+    text-transform: uppercase;
+    line-height: 1.05;
+  }
+  .moment .when {
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 10.5px;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: var(--tone);
+  }
+  .moment p { margin: 0; font-size: 14.5px; color: var(--muted); }
+  .quotes { display: flex; flex-direction: column; gap: 9px; margin-top: 2px; }
+  .quote {
+    background: var(--panel-sunk);
+    border-radius: 3px;
+    padding: 10px 12px;
+    font-size: 14px;
+  }
+  .quote .tag {
+    display: block;
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 9.5px;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: var(--tone);
+    margin-bottom: 5px;
+  }
+
+  /* ---------- composition ---------- */
+  .composition { display: flex; flex-direction: column; gap: 14px; }
+  .stack {
+    display: flex;
+    height: 40px;
+    border-radius: 3px;
+    overflow: hidden;
+    border: 1px solid var(--rule);
+  }
+  .stack div { height: 100%; }
+  .complegend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 22px;
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .complegend span { display: inline-flex; align-items: center; gap: 7px; }
+  .complegend i { width: 10px; height: 10px; border-radius: 2px; background: var(--swatch); }
+  .complegend b { color: var(--ink); font-weight: 500; font-variant-numeric: tabular-nums; }
+
+  /* ---------- prose ---------- */
+  .note {
+    border-top: 1px solid var(--rule);
+    padding-top: 26px;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 26px 40px;
+  }
+  .note h4 {
+    margin: 0 0 8px;
+    font-size: 12px;
+    font-family: "IBM Plex Mono", monospace;
+    letter-spacing: .13em;
+    text-transform: uppercase;
+    color: var(--faint);
+    font-weight: 500;
+  }
+  .note p { margin: 0 0 10px; font-size: 14.5px; color: var(--muted); max-width: 60ch; }
+  .note code {
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 13px;
+    background: var(--panel-sunk);
+    padding: 1px 5px;
+    border-radius: 2px;
+    color: var(--ink);
+  }
+  .caveat { color: var(--ref_blame); }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .figure b, .moment { animation: rise .5s cubic-bezier(.2,.7,.3,1) both; }
+    .figures .figure:nth-child(2) b { animation-delay: .06s; }
+    .figures .figure:nth-child(3) b { animation-delay: .12s; }
+    .figures .figure:nth-child(4) b { animation-delay: .18s; }
+    @keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+  }
+</style>
+
+<div class="wrap">
+
+  <header>
+    <div class="eyebrow">Real Madrid 3–1 Manchester City · Champions League semi-final · 4 May 2022</div>
+    <h1>What 19,659 people felt, minute by minute</h1>
+    <p class="standfirst">
+      Every comment posted to the r/soccer match thread, classified into one of seven
+      reactions by <strong>Jev</strong> — a model that returns typed judgments and
+      probabilities instead of text. The whole thread took twenty-one seconds.
+    </p>
+  </header>
+
+  <section class="figures" id="figures"></section>
+
+  <section class="chartcard">
+    <div class="chart-head">
+      <div class="chart-title">Share of comments by reaction, in two-minute windows</div>
+      <div class="legend" id="legend"></div>
+    </div>
+    <div class="scroller"><svg id="chart" viewBox="0 0 980 420" role="img"
+      aria-label="Fan reaction curves across the match, with comment volume beneath"></svg></div>
+    <div class="readout" id="readout">Hover the chart to read a single window.</div>
+  </section>
+
+  <section class="moments" id="moments"></section>
+
+  <section class="composition">
+    <div class="eyebrow">What the thread was made of</div>
+    <div class="stack" id="stack"></div>
+    <div class="complegend" id="complegend"></div>
+  </section>
+
+  <section class="note">
+    <div>
+      <h4>How it was measured</h4>
+      <p>
+        Comments go to the model 100 at a time as shared state, with one question per
+        comment asking which reaction dominates. Questions inside a request are
+        evaluated in parallel, so a batch of 100 costs about as long as one.
+      </p>
+      <p>
+        The answer is a <code>Choice</code> constrained to the seven categories, which
+        means the model cannot return a label that doesn't exist. Each answer also
+        carries a probability for every category, so the curves are built from the
+        distributions rather than from the top label alone.
+      </p>
+    </div>
+    <div>
+      <h4>Reading the clock</h4>
+      <p>
+        The axis is <strong>wall-clock minutes since kickoff</strong>, not the match
+        clock — it doesn't subtract half-time, so football's 90th minute falls near
+        wall-clock 107. The shaded band is the interval.
+      </p>
+      <p class="caveat">
+        Markers are placed where the evidence sits, not from memory of the match: each
+        one is anchored to comments actually posted in that window.
+      </p>
+    </div>
+  </section>
+
+</div>
+
+<script>
+const DATA = {"stats": {"comments": 19659, "batches": 197, "failed_batches": 0, "input_tokens": 4425274, "output_tokens": 1459720, "seconds": 21.155679624993354, "cost_usd": 0.185861508}, "series": [{"m": -20, "n": 29, "euphoria": 0.1034, "panic": 0.069, "ref_blame": 0.0, "abuse": 0.069, "joke": 0.3448, "tactical": 0.1724}, {"m": -18, "n": 21, "euphoria": 0.1905, "panic": 0.0, "ref_blame": 0.0476, "abuse": 0.0952, "joke": 0.2857, "tactical": 0.2381}, {"m": -16, "n": 21, "euphoria": 0.0, "panic": 0.1429, "ref_blame": 0.0476, "abuse": 0.0, "joke": 0.3333, "tactical": 0.2857}, {"m": -14, "n": 25, "euphoria": 0.04, "panic": 0.04, "ref_blame": 0.0, "abuse": 0.08, "joke": 0.2, "tactical": 0.4}, {"m": -12, "n": 20, "euphoria": 0.2, "panic": 0.0, "ref_blame": 0.0, "abuse": 0.05, "joke": 0.2, "tactical": 0.3}, {"m": -10, "n": 15, "euphoria": 0.0, "panic": 0.2667, "ref_blame": 0.0, "abuse": 0.0667, "joke": 0.0, "tactical": 0.2}, {"m": -8, "n": 19, "euphoria": 0.1053, "panic": 0.1053, "ref_blame": 0.0, "abuse": 0.0, "joke": 0.3684, "tactical": 0.2632}, {"m": -6, "n": 30, "euphoria": 0.1333, "panic": 0.0333, "ref_blame": 0.0, "abuse": 0.0667, "joke": 0.1667, "tactical": 0.2}, {"m": -4, "n": 38, "euphoria": 0.1842, "panic": 0.0526, "ref_blame": 0.0, "abuse": 0.1053, "joke": 0.3421, "tactical": 0.1316}, {"m": -2, "n": 47, "euphoria": 0.2766, "panic": 0.0426, "ref_blame": 0.0213, "abuse": 0.1064, "joke": 0.234, "tactical": 0.0851}, {"m": 0, "n": 49, "euphoria": 0.2449, "panic": 0.0204, "ref_blame": 0.0204, "abuse": 0.0408, "joke": 0.1429, "tactical": 0.1224}, {"m": 2, "n": 56, "euphoria": 0.125, "panic": 0.0, "ref_blame": 0.0357, "abuse": 0.0893, "joke": 0.2679, "tactical": 0.1071}, {"m": 4, "n": 67, "euphoria": 0.0896, "panic": 0.0597, "ref_blame": 0.0149, "abuse": 0.0746, "joke": 0.1642, "tactical": 0.3731}, {"m": 6, "n": 79, "euphoria": 0.0886, "panic": 0.0253, "ref_blame": 0.0886, "abuse": 0.1139, "joke": 0.2405, "tactical": 0.1139}, {"m": 8, "n": 338, "euphoria": 0.0148, "panic": 0.003, "ref_blame": 0.3107, "abuse": 0.3195, "joke": 0.1834, "tactical": 0.0503}, {"m": 10, "n": 210, "euphoria": 0.0143, "panic": 0.0048, "ref_blame": 0.3762, "abuse": 0.2, "joke": 0.2048, "tactical": 0.0429}, {"m": 12, "n": 132, "euphoria": 0.0379, "panic": 0.053, "ref_blame": 0.1667, "abuse": 0.1364, "joke": 0.197, "tactical": 0.2652}, {"m": 14, "n": 99, "euphoria": 0.0505, "panic": 0.0, "ref_blame": 0.1717, "abuse": 0.1212, "joke": 0.2121, "tactical": 0.0909}, {"m": 16, "n": 73, "euphoria": 0.0137, "panic": 0.0411, "ref_blame": 0.0959, "abuse": 0.0274, "joke": 0.3288, "tactical": 0.1507}, {"m": 18, "n": 102, "euphoria": 0.0392, "panic": 0.0686, "ref_blame": 0.0392, "abuse": 0.0784, "joke": 0.3431, "tactical": 0.3529}, {"m": 20, "n": 132, "euphoria": 0.1894, "panic": 0.0606, "ref_blame": 0.0833, "abuse": 0.1818, "joke": 0.1591, "tactical": 0.2045}, {"m": 22, "n": 99, "euphoria": 0.0707, "panic": 0.0101, "ref_blame": 0.1515, "abuse": 0.0909, "joke": 0.1616, "tactical": 0.2323}, {"m": 24, "n": 82, "euphoria": 0.0244, "panic": 0.0488, "ref_blame": 0.061, "abuse": 0.0976, "joke": 0.2439, "tactical": 0.2683}, {"m": 26, "n": 100, "euphoria": 0.04, "panic": 0.0, "ref_blame": 0.13, "abuse": 0.18, "joke": 0.2, "tactical": 0.25}, {"m": 28, "n": 125, "euphoria": 0.032, "panic": 0.016, "ref_blame": 0.128, "abuse": 0.288, "joke": 0.232, "tactical": 0.128}, {"m": 30, "n": 86, "euphoria": 0.0233, "panic": 0.0233, "ref_blame": 0.1977, "abuse": 0.1395, "joke": 0.2093, "tactical": 0.186}, {"m": 32, "n": 318, "euphoria": 0.0189, "panic": 0.0094, "ref_blame": 0.456, "abuse": 0.1761, "joke": 0.1761, "tactical": 0.0975}, {"m": 34, "n": 368, "euphoria": 0.0082, "panic": 0.0054, "ref_blame": 0.4783, "abuse": 0.0897, "joke": 0.2989, "tactical": 0.0462}, {"m": 36, "n": 184, "euphoria": 0.0272, "panic": 0.0054, "ref_blame": 0.4076, "abuse": 0.1413, "joke": 0.2554, "tactical": 0.0924}, {"m": 38, "n": 208, "euphoria": 0.024, "panic": 0.0, "ref_blame": 0.3269, "abuse": 0.1827, "joke": 0.2404, "tactical": 0.1442}, {"m": 40, "n": 240, "euphoria": 0.3375, "panic": 0.0, "ref_blame": 0.1083, "abuse": 0.1292, "joke": 0.1708, "tactical": 0.175}, {"m": 42, "n": 171, "euphoria": 0.1287, "panic": 0.0351, "ref_blame": 0.076, "abuse": 0.076, "joke": 0.2456, "tactical": 0.3099}, {"m": 44, "n": 135, "euphoria": 0.0444, "panic": 0.0222, "ref_blame": 0.1481, "abuse": 0.1185, "joke": 0.2519, "tactical": 0.2148}, {"m": 46, "n": 143, "euphoria": 0.035, "panic": 0.014, "ref_blame": 0.1748, "abuse": 0.2028, "joke": 0.1958, "tactical": 0.2448}, {"m": 48, "n": 208, "euphoria": 0.0144, "panic": 0.0048, "ref_blame": 0.2644, "abuse": 0.0962, "joke": 0.2837, "tactical": 0.2019}, {"m": 50, "n": 179, "euphoria": 0.0279, "panic": 0.0056, "ref_blame": 0.2961, "abuse": 0.0726, "joke": 0.2123, "tactical": 0.257}, {"m": 52, "n": 132, "euphoria": 0.0455, "panic": 0.0152, "ref_blame": 0.2273, "abuse": 0.0833, "joke": 0.2045, "tactical": 0.2879}, {"m": 54, "n": 117, "euphoria": 0.0342, "panic": 0.0085, "ref_blame": 0.2564, "abuse": 0.1538, "joke": 0.2222, "tactical": 0.1966}, {"m": 56, "n": 125, "euphoria": 0.024, "panic": 0.016, "ref_blame": 0.24, "abuse": 0.152, "joke": 0.168, "tactical": 0.232}, {"m": 58, "n": 97, "euphoria": 0.0103, "panic": 0.0103, "ref_blame": 0.1959, "abuse": 0.1031, "joke": 0.1649, "tactical": 0.1856}, {"m": 60, "n": 79, "euphoria": 0.0506, "panic": 0.038, "ref_blame": 0.1519, "abuse": 0.0759, "joke": 0.1266, "tactical": 0.3291}, {"m": 62, "n": 123, "euphoria": 0.0569, "panic": 0.0813, "ref_blame": 0.0813, "abuse": 0.2358, "joke": 0.2358, "tactical": 0.187}, {"m": 64, "n": 160, "euphoria": 0.0563, "panic": 0.1187, "ref_blame": 0.0437, "abuse": 0.1688, "joke": 0.225, "tactical": 0.2625}, {"m": 66, "n": 65, "euphoria": 0.0, "panic": 0.0, "ref_blame": 0.1077, "abuse": 0.1538, "joke": 0.2615, "tactical": 0.3538}, {"m": 68, "n": 124, "euphoria": 0.0242, "panic": 0.0484, "ref_blame": 0.371, "abuse": 0.1048, "joke": 0.121, "tactical": 0.2581}, {"m": 70, "n": 141, "euphoria": 0.0567, "panic": 0.0, "ref_blame": 0.0993, "abuse": 0.1277, "joke": 0.1773, "tactical": 0.4326}, {"m": 72, "n": 163, "euphoria": 0.0859, "panic": 0.0613, "ref_blame": 0.0123, "abuse": 0.1104, "joke": 0.1902, "tactical": 0.411}, {"m": 74, "n": 161, "euphoria": 0.0311, "panic": 0.0373, "ref_blame": 0.0311, "abuse": 0.2236, "joke": 0.1801, "tactical": 0.4224}, {"m": 76, "n": 131, "euphoria": 0.0305, "panic": 0.0229, "ref_blame": 0.0534, "abuse": 0.1603, "joke": 0.2366, "tactical": 0.4122}, {"m": 78, "n": 109, "euphoria": 0.0183, "panic": 0.0367, "ref_blame": 0.0275, "abuse": 0.1009, "joke": 0.2018, "tactical": 0.5321}, {"m": 80, "n": 202, "euphoria": 0.0198, "panic": 0.0495, "ref_blame": 0.0248, "abuse": 0.0693, "joke": 0.1683, "tactical": 0.4703}, {"m": 82, "n": 135, "euphoria": 0.0519, "panic": 0.037, "ref_blame": 0.1037, "abuse": 0.0444, "joke": 0.2667, "tactical": 0.363}, {"m": 84, "n": 121, "euphoria": 0.0331, "panic": 0.0413, "ref_blame": 0.1736, "abuse": 0.0826, "joke": 0.2975, "tactical": 0.2727}, {"m": 86, "n": 121, "euphoria": 0.0331, "panic": 0.0248, "ref_blame": 0.0248, "abuse": 0.1488, "joke": 0.2562, "tactical": 0.3719}, {"m": 88, "n": 284, "euphoria": 0.0141, "panic": 0.0423, "ref_blame": 0.1549, "abuse": 0.1725, "joke": 0.3415, "tactical": 0.1866}, {"m": 90, "n": 444, "euphoria": 0.2703, "panic": 0.045, "ref_blame": 0.0653, "abuse": 0.1464, "joke": 0.1509, "tactical": 0.2252}, {"m": 92, "n": 340, "euphoria": 0.2412, "panic": 0.0471, "ref_blame": 0.0176, "abuse": 0.0971, "joke": 0.2294, "tactical": 0.2647}, {"m": 94, "n": 183, "euphoria": 0.0765, "panic": 0.0492, "ref_blame": 0.0437, "abuse": 0.1148, "joke": 0.2732, "tactical": 0.3497}, {"m": 96, "n": 184, "euphoria": 0.0707, "panic": 0.0435, "ref_blame": 0.0163, "abuse": 0.1196, "joke": 0.4022, "tactical": 0.2283}, {"m": 98, "n": 173, "euphoria": 0.0751, "panic": 0.0462, "ref_blame": 0.0867, "abuse": 0.1272, "joke": 0.2428, "tactical": 0.2717}, {"m": 100, "n": 158, "euphoria": 0.0696, "panic": 0.057, "ref_blame": 0.0316, "abuse": 0.1329, "joke": 0.2278, "tactical": 0.3671}, {"m": 102, "n": 193, "euphoria": 0.228, "panic": 0.0207, "ref_blame": 0.0155, "abuse": 0.1554, "joke": 0.1865, "tactical": 0.228}, {"m": 104, "n": 256, "euphoria": 0.293, "panic": 0.0234, "ref_blame": 0.0078, "abuse": 0.0938, "joke": 0.1992, "tactical": 0.1875}, {"m": 106, "n": 201, "euphoria": 0.2587, "panic": 0.1095, "ref_blame": 0.0249, "abuse": 0.0348, "joke": 0.1791, "tactical": 0.2537}, {"m": 108, "n": 705, "euphoria": 0.5333, "panic": 0.061, "ref_blame": 0.0355, "abuse": 0.0426, "joke": 0.1121, "tactical": 0.0582}, {"m": 110, "n": 659, "euphoria": 0.4917, "panic": 0.0319, "ref_blame": 0.0152, "abuse": 0.0728, "joke": 0.1942, "tactical": 0.0546}, {"m": 112, "n": 305, "euphoria": 0.2951, "panic": 0.0459, "ref_blame": 0.023, "abuse": 0.1344, "joke": 0.2525, "tactical": 0.0918}, {"m": 114, "n": 330, "euphoria": 0.3121, "panic": 0.0424, "ref_blame": 0.0606, "abuse": 0.1091, "joke": 0.2485, "tactical": 0.1212}, {"m": 116, "n": 347, "euphoria": 0.2507, "panic": 0.0346, "ref_blame": 0.049, "abuse": 0.1009, "joke": 0.2305, "tactical": 0.1614}, {"m": 118, "n": 329, "euphoria": 0.1702, "panic": 0.0395, "ref_blame": 0.0304, "abuse": 0.1033, "joke": 0.2948, "tactical": 0.1611}, {"m": 120, "n": 379, "euphoria": 0.2929, "panic": 0.0554, "ref_blame": 0.0528, "abuse": 0.0792, "joke": 0.2507, "tactical": 0.1082}, {"m": 122, "n": 541, "euphoria": 0.4048, "panic": 0.0148, "ref_blame": 0.0462, "abuse": 0.159, "joke": 0.1793, "tactical": 0.1054}, {"m": 124, "n": 485, "euphoria": 0.2866, "panic": 0.033, "ref_blame": 0.0289, "abuse": 0.1237, "joke": 0.2598, "tactical": 0.1361}, {"m": 126, "n": 313, "euphoria": 0.1693, "panic": 0.0288, "ref_blame": 0.0351, "abuse": 0.1565, "joke": 0.3546, "tactical": 0.1661}, {"m": 128, "n": 277, "euphoria": 0.1733, "panic": 0.0325, "ref_blame": 0.0578, "abuse": 0.1444, "joke": 0.278, "tactical": 0.2166}, {"m": 130, "n": 454, "euphoria": 0.0683, "panic": 0.0176, "ref_blame": 0.2489, "abuse": 0.1366, "joke": 0.2797, "tactical": 0.163}, {"m": 132, "n": 301, "euphoria": 0.0764, "panic": 0.0365, "ref_blame": 0.1229, "abuse": 0.1196, "joke": 0.2625, "tactical": 0.2824}, {"m": 134, "n": 358, "euphoria": 0.2123, "panic": 0.0279, "ref_blame": 0.2598, "abuse": 0.0698, "joke": 0.1397, "tactical": 0.2207}], "moments": [{"m": 89, "label": "Refereeing flashpoint", "note": "Officials take over the thread — no goal, just fury.", "quotes": [{"t": "Watch this dogshit ref only give 3 min extra time", "c": "ref_blame", "p": 1.0, "m": 88}, {"t": "Ref is fucking abysmal and has set the tone for a shitshow of a game.", "c": "ref_blame", "p": 1.0, "m": 88}]}, {"m": 107, "label": "Rodrygo, 90'", "note": "City are through with two minutes left. Then they aren't.", "quotes": [{"t": "Rooooodryyygooooo", "c": "euphoria", "p": 1.0, "m": 107}, {"t": "SICK GOAL RODRYGO", "c": "euphoria", "p": 1.0, "m": 107}, {"t": "Lets gooooo", "c": "euphoria", "p": 1.0, "m": 107}]}, {"m": 122, "label": "Extra time, Madrid win", "note": "The loudest window in the thread.", "quotes": [{"t": "LET'S FUCKING GOOOO", "c": "euphoria", "p": 1.0, "m": 121}, {"t": "YESSSSSS", "c": "euphoria", "p": 1.0, "m": 121}, {"t": "Let's fucking go!!!", "c": "euphoria", "p": 1.0, "m": 121}]}], "totals": {"euphoria": 3116, "panic": 597, "other": 2521, "tactical": 3627, "abuse": 2475, "joke": 4615, "ref_blame": 2708}, "peak": 705};
+
+const CATS = [
+  ["euphoria",  "Euphoria"],
+  ["ref_blame", "Ref blame"],
+  ["abuse",     "Abuse"],
+  ["joke",      "Jokes"],
+  ["tactical",  "Tactical"],
+  ["panic",     "Panic"],
+];
+const css = (n) => getComputedStyle(document.documentElement).getPropertyValue("--" + n).trim();
+const on = new Set(["euphoria", "ref_blame", "joke"]);
+
+/* ---------- headline figures ---------- */
+const fmt = new Intl.NumberFormat("en-US");
+const figures = [
+  { v: fmt.format(DATA.stats.comments), l: "comments classified", accent: true },
+  { v: DATA.stats.seconds.toFixed(1) + "s", l: "end to end" },
+  { v: "$" + DATA.stats.cost_usd.toFixed(2), l: "total cost" },
+  { v: fmt.format(Math.round(DATA.stats.comments / DATA.stats.seconds)), l: "comments / second" },
+];
+document.getElementById("figures").innerHTML = figures.map(f =>
+  `<div class="figure${f.accent ? " accent" : ""}"><b>${f.v}</b><span>${f.l}</span></div>`
+).join("");
+
+/* ---------- legend ---------- */
+const legend = document.getElementById("legend");
+legend.innerHTML = CATS.map(([k, label]) =>
+  `<button data-k="${k}" aria-pressed="${on.has(k)}" style="--swatch:var(--${k})">
+     <i></i>${label}</button>`).join("");
+legend.addEventListener("click", (e) => {
+  const b = e.target.closest("button");
+  if (!b) return;
+  const k = b.dataset.k;
+  on.has(k) ? on.delete(k) : on.add(k);
+  b.setAttribute("aria-pressed", on.has(k));
+  draw();
+});
+
+/* ---------- chart ---------- */
+const svg = document.getElementById("chart");
+const NS = "http://www.w3.org/2000/svg";
+const W = 980, H = 420;
+const M = { t: 16, r: 16, b: 52, l: 40 };
+const VOL_H = 74;
+const PLOT_H = H - M.t - M.b - VOL_H - 14;
+
+const xs = DATA.series.map(d => d.m);
+const xMin = Math.min(...xs), xMax = Math.max(...xs);
+const yMax = 0.65;
+const volMax = DATA.peak;
+
+const X = m => M.l + (m - xMin) / (xMax - xMin) * (W - M.l - M.r);
+const Y = v => M.t + PLOT_H - (Math.min(v, yMax) / yMax) * PLOT_H;
+const VY = n => H - M.b - (n / volMax) * VOL_H;
+
+const el = (name, attrs, text) => {
+  const e = document.createElementNS(NS, name);
+  for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v);
+  if (text != null) e.textContent = text;
+  return e;
+};
+
+const MARKERS = DATA.moments.map(m => ({ m: m.m, label: m.label }));
+
+function draw() {
+  svg.innerHTML = "";
+
+  // half-time band (wall-clock ~47 to ~62)
+  svg.appendChild(el("rect", {
+    class: "halftime", x: X(46), y: M.t, width: X(62) - X(46), height: PLOT_H,
+  }));
+  svg.appendChild(el("text", {
+    class: "axis-text", x: (X(46) + X(62)) / 2, y: M.t + 13, "text-anchor": "middle",
+  }, "half-time"));
+
+  // horizontal gridlines
+  for (let v = 0; v <= yMax; v += 0.2) {
+    svg.appendChild(el("line", { class: "gridline", x1: M.l, x2: W - M.r, y1: Y(v), y2: Y(v) }));
+    svg.appendChild(el("text", {
+      class: "axis-text", x: M.l - 8, y: Y(v) + 3.5, "text-anchor": "end",
+    }, Math.round(v * 100) + "%"));
+  }
+
+  // x axis ticks every 15 wall-clock minutes
+  for (let m = 0; m <= xMax; m += 15) {
+    svg.appendChild(el("text", {
+      class: "axis-text", x: X(m), y: H - M.b + 16, "text-anchor": "middle",
+    }, m + "'"));
+  }
+  svg.appendChild(el("text", {
+    class: "axis-text", x: M.l, y: H - M.b + 34,
+  }, "wall-clock minutes since kickoff"));
+
+  // volume bars
+  const bw = Math.max(2, (W - M.l - M.r) / DATA.series.length - 1.5);
+  DATA.series.forEach(d => {
+    svg.appendChild(el("rect", {
+      class: "vol-bar", x: X(d.m) - bw / 2, y: VY(d.n),
+      width: bw, height: (H - M.b) - VY(d.n),
+    }));
+  });
+  svg.appendChild(el("text", {
+    class: "axis-text", x: M.l - 8, y: H - M.b + 3.5, "text-anchor": "end",
+  }, "0"));
+  svg.appendChild(el("text", {
+    class: "axis-text", x: M.l - 8, y: VY(volMax) + 9, "text-anchor": "end",
+  }, volMax));
+  svg.appendChild(el("text", {
+    class: "axis-text", x: W - M.r, y: VY(volMax) + 9, "text-anchor": "end",
+  }, "comments per window"));
+
+  // markers
+  MARKERS.forEach(mk => {
+    svg.appendChild(el("line", {
+      class: "marker-line", x1: X(mk.m), x2: X(mk.m), y1: M.t, y2: H - M.b,
+    }));
+    const t = el("text", {
+      class: "marker-text", x: X(mk.m) + 5, y: M.t + 30,
+    }, mk.label);
+    svg.appendChild(t);
+  });
+
+  // series
+  CATS.forEach(([k]) => {
+    if (!on.has(k)) return;
+    const pts = DATA.series.map(d => [X(d.m), Y(d[k])]);
+    const line = pts.map((p, i) => (i ? "L" : "M") + p[0].toFixed(1) + " " + p[1].toFixed(1)).join(" ");
+    if (k === "euphoria") {
+      const area = line + ` L ${X(xMax)} ${M.t + PLOT_H} L ${X(xMin)} ${M.t + PLOT_H} Z`;
+      svg.appendChild(el("path", { d: area, fill: css(k), "fill-opacity": .16, stroke: "none" }));
+    }
+    svg.appendChild(el("path", {
+      d: line, fill: "none", stroke: css(k), "stroke-width": k === "euphoria" ? 2.4 : 1.7,
+      "stroke-linejoin": "round", "stroke-linecap": "round",
+    }));
+  });
+
+  svg.appendChild(el("line", { class: "hoverline", id: "hover", x1: 0, x2: 0, y1: M.t, y2: H - M.b, opacity: 0 }));
+}
+
+const readout = document.getElementById("readout");
+svg.addEventListener("pointermove", (e) => {
+  const box = svg.getBoundingClientRect();
+  const px = (e.clientX - box.left) / box.width * W;
+  const m = xMin + (px - M.l) / (W - M.l - M.r) * (xMax - xMin);
+  let best = DATA.series[0];
+  for (const d of DATA.series) if (Math.abs(d.m - m) < Math.abs(best.m - m)) best = d;
+  const hov = svg.querySelector("#hover");
+  if (hov) { hov.setAttribute("x1", X(best.m)); hov.setAttribute("x2", X(best.m)); hov.setAttribute("opacity", 1); }
+  readout.innerHTML =
+    `<strong>${best.m}'</strong> <span>${best.n} comments</span> ` +
+    CATS.filter(([k]) => on.has(k)).map(([k, l]) =>
+      `<em style="--dot:var(--${k})">${l} ${Math.round(best[k] * 100)}%</em>`).join(" ");
+});
+svg.addEventListener("pointerleave", () => {
+  const hov = svg.querySelector("#hover");
+  if (hov) hov.setAttribute("opacity", 0);
+  readout.textContent = "Hover the chart to read a single window.";
+});
+
+/* ---------- moments ---------- */
+const tone = { 89: "ref_blame", 107: "euphoria", 122: "euphoria" };
+document.getElementById("moments").innerHTML = DATA.moments.map(mo => `
+  <article class="moment" style="--tone:var(--${tone[mo.m] || "tactical"})">
+    <div class="when">wall-clock ${mo.m}'</div>
+    <h3>${mo.label}</h3>
+    <p>${mo.note}</p>
+    <div class="quotes">
+      ${mo.quotes.map(q => `<div class="quote" style="--tone:var(--${q.c})">
+        <span class="tag">${q.c.replace("_", " ")} · ${q.p.toFixed(2)}</span>${escapeHtml(q.t)}</div>`).join("")}
+    </div>
+  </article>`).join("");
+
+function escapeHtml(s) {
+  return s.replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+
+/* ---------- composition ---------- */
+const order = ["joke", "tactical", "euphoria", "ref_blame", "other", "abuse", "panic"];
+const total = Object.values(DATA.totals).reduce((a, b) => a + b, 0);
+document.getElementById("stack").innerHTML = order.map(k => {
+  const n = DATA.totals[k] || 0;
+  const colour = k === "other" ? "var(--volume)" : `var(--${k})`;
+  return `<div style="width:${(n / total * 100).toFixed(2)}%;background:${colour}" title="${k}"></div>`;
+}).join("");
+document.getElementById("complegend").innerHTML = order.map(k => {
+  const n = DATA.totals[k] || 0;
+  const colour = k === "other" ? "var(--volume)" : `var(--${k})`;
+  return `<span style="--swatch:${colour}"><i></i>${k.replace("_", " ")} <b>${(n / total * 100).toFixed(1)}%</b></span>`;
+}).join("");
+
+draw();
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", draw);
+</script>

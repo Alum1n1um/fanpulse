@@ -110,3 +110,50 @@ crawls and never finishes.
 - Only one match. Nothing validates that the categories generalise.
 - `mean_probability` vs `share` has not been compared on real data.
 - No comparison against SofaScore's momentum bar, which is the eventual point.
+
+## First run — results
+
+Real Madrid vs Manchester City, 4 May 2022 (`uid7i7`).
+
+| | |
+|---|---|
+| Comments fetched | 20,114 of 20,885 (the rest are deleted) |
+| Fetch time | 226s, 213 calls |
+| Comments classified | 19,659 |
+| Classification time | **21.2s** |
+| Input tokens | 4,425,274 |
+| Cost | **$0.186** |
+| Throughput | 929 comments/sec |
+
+### What the curve found
+
+Wall-clock minutes since kickoff (half-time not subtracted, so football's
+90th minute is near wall-clock 107):
+
+- **wall 30–35** — ref_blame 0.46. A first-half refereeing flashpoint.
+- **wall 89–90** — ref_blame and abuse spike with no goal: *"What a shit call"*,
+  *"Referee doesnt know how to referee."*
+- **wall 107–108** — euphoria 0.61, volume peaks at 500/minute. Rodrygo:
+  *"SICK GOAL RODRYGO"*, *"RODRYGOOOOOOOOOOOOO"*.
+- **wall 121–123** — the win: *"THEY FUCKING DID IT HOLY SHIT"*.
+
+The alignment self-validated: euphoria peaks one minute after the goals,
+which is how long people take to type.
+
+### Composition of the thread
+
+| joke | tactical | euphoria | ref_blame | other | abuse | panic |
+|---|---|---|---|---|---|---|
+| 23.5% | 18.4% | 15.9% | 13.8% | 12.8% | 12.6% | **3.0%** |
+
+**Panic barely exists.** The working assumption was that panic and euphoria
+would be the two opposing curves; in fact fans joke and blame the referee far
+more than they despair. `panic` is probably too narrow a category as written —
+the dread it was meant to capture may be landing in `tactical` or `abuse`.
+
+### Rate limiting
+
+The binding limit is **250k tokens/sec**, not 1,200 requests/min. A batch of
+100 comments is ~22k tokens, so the ceiling is roughly 11 batches/sec. At
+concurrency 20 a full run lost 47 batches to 429s; concurrency 10 with a
+patient retry policy completes clean.
