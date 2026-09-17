@@ -1,9 +1,12 @@
-# codenames-jev
+# fanpulse
 
-Codenames played by [Jev](https://docs.typesafe.ai), TypeSafe's System One model.
+What a crowd feels, measured from what it says.
 
-Jev does not generate text. It returns typed judgments with calibrated
-probabilities, so the board is the answer space: the model physically cannot
-guess a word that is not on the table.
+Classifies tens of thousands of live fan reactions — panic, euphoria, ref-blame,
+abuse — using [Jev](https://docs.typesafe.ai), TypeSafe's System One model, then
+plots the emotional curve of a match against what actually happened on the pitch.
+
+Roughly 150 comments per request, evaluated in parallel. A 20,000-comment match
+thread lands in seconds for a few cents.
 
 Status: design phase.
