@@ -222,11 +222,13 @@
     border: 1px solid var(--rule); border-radius: 999px; z-index: 9;
     backdrop-filter: blur(8px); transition: opacity .3s;
   }
-  body.recording .controls,
-  body.recording .credit { opacity: 0; pointer-events: none; }
-  html.rec .controls,
-  html.rec .credit,
+  body.recording .controls { opacity: 0; pointer-events: none; }
+  body.recording .credit { opacity: .3; }
+  html.rec .controls { display: none !important; }
   html.rec .intro { display: none !important; }
+
+  /* the controls get out of the way on their own after a moment of stillness */
+  .controls.idle { opacity: 0; pointer-events: none; }
   .controls button {
     font: inherit; font-size: 12px; font-family: "IBM Plex Mono", monospace;
     color: var(--ink); background: transparent; border: 1px solid var(--rule);
@@ -602,6 +604,21 @@ addEventListener("keydown", e => {
   if (e.key === " ") { e.preventDefault(); $("play").click(); }
   if (e.key === "r") $("restart").click();
 });
+
+/* ---------- controls fade out while the pointer is still ---------- */
+(function () {
+  const bar = document.querySelector(".controls");
+  let timer;
+  const wake = () => {
+    bar.classList.remove("idle");
+    clearTimeout(timer);
+    timer = setTimeout(() => bar.classList.add("idle"), 2000);
+  };
+  addEventListener("pointermove", wake);
+  addEventListener("keydown", wake);
+  bar.addEventListener("pointerenter", () => { clearTimeout(timer); bar.classList.remove("idle"); });
+  wake();
+})();
 sizeCanvas();
 
 /* ---------- URL options, for clean screen recording ----------
