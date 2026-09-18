@@ -376,8 +376,9 @@ const GOALS = [
     q:"THEY FUCKING DID IT HOLY SHIT" },
 ];
 
-const W_START = -10, W_END = 140;
-const DURATION = 42;
+const W_START = -10;
+let W_END = 140;
+let DURATION = 42;
 let speed = 1, playing = false, wall = W_START, last = 0, idx = 0, seen = 0;
 let holdUntil = 0;                       // panel locked to an event until this wall time
 const counts = Object.fromEntries(CATS.map(c => [c, 0]));
@@ -629,6 +630,14 @@ sizeCanvas();
 (function () {
   const q = new URLSearchParams(location.search.slice(1) + "&" + location.hash.slice(1));
   if (q.has("speed")) setSpeed(parseFloat(q.get("speed")) || 1);
+  if (q.has("to")) W_END = parseFloat(q.get("to")) || W_END;
+  /* ?duration=24  -> exactly 24 seconds of playback from `from` to `to` */
+  if (q.has("duration")) {
+    const secs = parseFloat(q.get("duration"));
+    const from = q.has("from") ? parseFloat(q.get("from")) : W_START;
+    const span = Math.max(1, W_END - from);
+    if (secs > 0) DURATION = secs * (W_END - W_START) / span;
+  }
   if (!q.has("record")) return;
   document.body.classList.add("recording");
   $("rec").setAttribute("aria-pressed", "true");
