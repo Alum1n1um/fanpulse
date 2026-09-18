@@ -62,6 +62,19 @@
     font-variant-numeric: tabular-nums; transition: color .3s, transform .3s;
   }
   .score .goals.bump { color: var(--euphoria); transform: scale(1.2); }
+  .scorewrap { display: flex; flex-direction: column; align-items: center; gap: 5px; }
+  .agg {
+    display: flex; align-items: baseline; gap: 8px;
+    font-family: "IBM Plex Mono", monospace; font-size: clamp(9.5px, .95vw, 12px);
+    letter-spacing: .16em; text-transform: uppercase;
+  }
+  .agg .aggnum, .agg .aggdot { color: var(--faint); }
+  .agg .status { color: var(--tone, var(--faint)); font-weight: 600; letter-spacing: .2em; }
+  .agg .status.flip { animation: statusFlip .6s cubic-bezier(.2,.9,.3,1) both; }
+  @keyframes statusFlip {
+    from { opacity: 0; transform: translateY(6px) scale(.9); }
+    to   { opacity: 1; transform: none; }
+  }
   .counters { display: flex; gap: clamp(16px, 2.2vw, 32px); justify-content: flex-end; }
   .counter { text-align: right; }
   .counter b {
@@ -263,12 +276,19 @@
       <div class="min" id="clock">0'</div>
       <div class="phase" id="phase">kick-off</div>
     </div>
-    <div class="score">
-      <span class="team">Real Madrid</span>
-      <span class="goals" id="scoreH">0</span>
-      <span class="team" style="color:var(--faint)">–</span>
-      <span class="goals" id="scoreA">0</span>
-      <span class="team">Man City</span>
+    <div class="scorewrap">
+      <div class="score">
+        <span class="team">Real Madrid</span>
+        <span class="goals" id="scoreH">0</span>
+        <span class="team" style="color:var(--faint)">–</span>
+        <span class="goals" id="scoreA">0</span>
+        <span class="team">Man City</span>
+      </div>
+      <div class="agg">
+        <span class="aggnum" id="aggNum">agg 3–4</span>
+        <span class="aggdot">·</span>
+        <span class="status" id="aggStatus">going out</span>
+      </div>
     </div>
     <div class="counters">
       <div class="counter"><b id="cCount">0</b><span>comments read</span></div>
@@ -335,13 +355,13 @@ const NAME  = { euphoria:"EUPHORIA", ref_blame:"REF BLAME", abuse:"ABUSE",
 
 /* goals, each confirmed by comments in that window */
 const GOALS = [
-  { w: 91.0,  title:"MAHREZ",  sub:"Manchester City lead",  tone:"euphoria", away:1, share:.34,
+  { w: 91.0,  title:"MAHREZ",  sub:"Manchester City lead",  tone:"euphoria", away:1, share:.34, aggH:3, aggA:5, status:"going out",
     q:"what a finish from Mahrez that" },
-  { w:107.6,  title:"RODRYGO", sub:"90th minute",           tone:"euphoria", home:1, share:.45,
+  { w:107.6,  title:"RODRYGO", sub:"90th minute",           tone:"euphoria", home:1, share:.45, aggH:4, aggA:5, status:"going out",
     q:"SICK GOAL RODRYGO" },
-  { w:108.9,  title:"RODRYGO", sub:"91st minute · 2–1",     tone:"euphoria", home:1, share:.61,
+  { w:108.9,  title:"RODRYGO", sub:"91st minute · 2–1",     tone:"euphoria", home:1, share:.61, aggH:5, aggA:5, status:"extra time",
     q:"MADRID GOT TWOOOOO" },
-  { w:122.0,  title:"BENZEMA", sub:"extra time · penalty",  tone:"euphoria", home:1, share:.42,
+  { w:122.0,  title:"BENZEMA", sub:"extra time · penalty",  tone:"euphoria", home:1, share:.42, aggH:6, aggA:5, status:"through",
     q:"THEY FUCKING DID IT HOLY SHIT" },
 ];
 
@@ -402,6 +422,20 @@ function announce(opts, holdSeconds) {
   setPanel(opts);
   panel.classList.remove("flashing"); void panel.offsetWidth; panel.classList.add("flashing");
   holdUntil = wall + holdSeconds * (W_END - W_START) / DURATION;
+}
+
+/* ---------- aggregate over the two legs (first leg: City 4-3) ---------- */
+const STATUS_TONE = { "going out": "ref_blame", "extra time": "euphoria", "through": "joke" };
+let lastStatus = "going out";
+function setAggregate(hGoals, aGoals, status) {
+  $("aggNum").textContent = `agg ${hGoals}\u2013${aGoals}`;
+  const el = $("aggStatus");
+  el.textContent = status;
+  el.parentElement.style.setProperty("--tone", `var(--${STATUS_TONE[status] || "faint"})`);
+  if (status !== lastStatus) {
+    el.classList.remove("flip"); void el.offsetWidth; el.classList.add("flip");
+    lastStatus = status;
+  }
 }
 
 /* ---------- timeline ---------- */
@@ -470,6 +504,7 @@ function frame(now) {
     node.textContent = String(Number(node.textContent) + 1);
     node.classList.add("bump");
     setTimeout(() => node.classList.remove("bump"), 750);
+    setAggregate(g.aggH, g.aggA, g.status);
   }
   while (spikeIdx < SPIKES.length && SPIKES[spikeIdx].w <= wall) {
     const s = SPIKES[spikeIdx++];
@@ -536,6 +571,7 @@ function reset() {
   buckets.clear(); recent.length = 0;
   for (const c of CATS) counts[c] = 0;
   $("scoreH").textContent = "0"; $("scoreA").textContent = "0";
+  lastStatus = null; setAggregate(3, 4, "going out"); lastStatus = "going out";
   log.innerHTML = "";
   $("endcard").classList.remove("show");
   $("flood").style.opacity = 0;
