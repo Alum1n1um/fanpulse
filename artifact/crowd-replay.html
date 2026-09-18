@@ -142,6 +142,11 @@
   .sharebar { display: flex; align-items: center; gap: 10px; }
   .sharebar .track { flex: 1; height: 5px; background: var(--panel); border-radius: 3px; overflow: hidden; max-width: 260px; }
   .sharebar .fill { height: 100%; background: var(--tone, var(--muted)); transition: width .4s ease; }
+  .sharebar .basis {
+    font-family: "IBM Plex Mono", monospace; font-size: 9.5px;
+    letter-spacing: .1em; text-transform: uppercase; color: var(--faint);
+    white-space: nowrap;
+  }
   .sharebar .pct {
     font-family: "IBM Plex Mono", monospace; font-size: 12px; color: var(--muted);
     font-variant-numeric: tabular-nums; font-weight: 600;
@@ -280,6 +285,7 @@
       <div class="sharebar">
         <div class="track"><div class="fill" id="pFill" style="width:0%"></div></div>
         <div class="pct" id="pPct">0%</div>
+        <div class="basis" id="pBasis">of the last 160 comments</div>
       </div>
       <div class="pullquote" id="pQuote" style="display:none"></div>
     </div>
@@ -329,13 +335,13 @@ const NAME  = { euphoria:"EUPHORIA", ref_blame:"REF BLAME", abuse:"ABUSE",
 
 /* goals, each confirmed by comments in that window */
 const GOALS = [
-  { w: 91.0,  title:"MAHREZ",  sub:"Manchester City lead",  tone:"euphoria", away:1,
+  { w: 91.0,  title:"MAHREZ",  sub:"Manchester City lead",  tone:"euphoria", away:1, share:.34,
     q:"what a finish from Mahrez that" },
-  { w:107.6,  title:"RODRYGO", sub:"90th minute",           tone:"euphoria", home:1,
+  { w:107.6,  title:"RODRYGO", sub:"90th minute",           tone:"euphoria", home:1, share:.45,
     q:"SICK GOAL RODRYGO" },
-  { w:108.9,  title:"RODRYGO", sub:"91st minute · 2–1",     tone:"euphoria", home:1,
+  { w:108.9,  title:"RODRYGO", sub:"91st minute · 2–1",     tone:"euphoria", home:1, share:.61,
     q:"MADRID GOT TWOOOOO" },
-  { w:122.0,  title:"BENZEMA", sub:"extra time · penalty",  tone:"euphoria", home:1,
+  { w:122.0,  title:"BENZEMA", sub:"extra time · penalty",  tone:"euphoria", home:1, share:.42,
     q:"THEY FUCKING DID IT HOLY SHIT" },
 ];
 
@@ -380,7 +386,7 @@ function push(item) {
 }
 
 /* ---------- right-hand panel ---------- */
-function setPanel({ now, head, sub, quote, tone, pct }) {
+function setPanel({ now, head, sub, quote, tone, pct, basis }) {
   $("pNow").textContent = now;
   $("pHead").textContent = head;
   $("pSub").textContent = sub || "";
@@ -390,6 +396,7 @@ function setPanel({ now, head, sub, quote, tone, pct }) {
   else q.style.display = "none";
   $("pFill").style.width = Math.round((pct || 0) * 100) + "%";
   $("pPct").textContent = Math.round((pct || 0) * 100) + "%";
+  $("pBasis").textContent = basis || "of the last 160 comments";
 }
 function announce(opts, holdSeconds) {
   setPanel(opts);
@@ -458,7 +465,7 @@ function frame(now) {
 
   while (goalIdx < GOALS.length && GOALS[goalIdx].w <= wall) {
     const g = GOALS[goalIdx++];
-    announce({ now: "goal", head: g.title, sub: g.sub, quote: g.q, tone: g.tone, pct: .95 }, 3.4);
+    announce({ now: "goal", head: g.title, sub: g.sub, quote: g.q, tone: g.tone, pct: g.share, basis: "of comments that minute" }, 3.4);
     const node = $(g.home ? "scoreH" : "scoreA");
     node.textContent = String(Number(node.textContent) + 1);
     node.classList.add("bump");
@@ -468,7 +475,7 @@ function frame(now) {
     const s = SPIKES[spikeIdx++];
     if (wall < holdUntil) continue;
     announce({ now: `spike · ${s.w}'`, head: NAME[s.c], sub: `${Math.round(s.share*100)}% of the crowd`,
-               quote: s.q, tone: s.c, pct: s.share }, 2.6);
+               quote: s.q, tone: s.c, pct: s.share, basis: "of comments that minute" }, 2.6);
   }
 
   const progress = Math.min(1, seen / Math.max(1, STREAM.length));
@@ -489,7 +496,8 @@ function frame(now) {
   }
   if (wall >= holdUntil && top) {
     setPanel({ now: "the crowd right now", head: NAME[top],
-               sub: ratePerMin ? `${ratePerMin} comments this minute` : "", tone: top, pct: share });
+               sub: ratePerMin ? `${ratePerMin} comments this minute` : "", tone: top, pct: share,
+               basis: "of the last 160 comments" });
   }
 
   const fl = $("flood");
@@ -551,4 +559,32 @@ addEventListener("keydown", e => {
   if (e.key === "r") $("restart").click();
 });
 sizeCanvas();
+
+/* ---------- URL options, for clean screen recording ----------
+   ?record        hide the UI, skip the intro, start automatically
+   ?speed=1.5     playback rate
+   ?from=80       start at a wall-clock minute (e.g. skip to the last stretch)   */
+(function () {
+  const q = new URLSearchParams(location.search);
+  if (q.has("speed")) setSpeed(parseFloat(q.get("speed")) || 1);
+  if (!q.has("record")) return;
+  document.body.classList.add("recording");
+  $("rec").setAttribute("aria-pressed", "true");
+  $("intro").classList.add("gone");
+  sizeCanvas();
+  reset();
+  if (q.has("from")) {
+    const target = parseFloat(q.get("from"));
+    wall = target;
+    while (idx < STREAM.length && STREAM[idx].w < target) idx++;
+    while (goalIdx < GOALS.length && GOALS[goalIdx].w < target) {
+      const g = GOALS[goalIdx++];
+      const n = $(g.home ? "scoreH" : "scoreA");
+      n.textContent = String(Number(n.textContent) + 1);
+    }
+    while (spikeIdx < SPIKES.length && SPIKES[spikeIdx].w < target) spikeIdx++;
+    seen = idx;
+  }
+  setTimeout(play, 700);   // a beat of stillness before it starts
+})();
 </script>
