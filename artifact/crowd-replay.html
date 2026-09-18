@@ -646,6 +646,12 @@ sizeCanvas();
     while (spikeIdx < SPIKES.length && SPIKES[spikeIdx].w < target) spikeIdx++;
     seen = idx;
   }
-  setTimeout(play, 700);   // a beat of stillness before it starts
+  /* ?wait  holds on a still first frame until you press space */
+  if (q.has("wait")) {
+    playing = false;
+    drawTimeline();
+  } else {
+    setTimeout(play, 700);
+  }
 })();
 </script>
