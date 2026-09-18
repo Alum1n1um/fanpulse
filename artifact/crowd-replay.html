@@ -1,8 +1,8 @@
 <title>The Crowd Turns</title>
 <script>
   /* runs before any paint: in record mode no chrome is ever rendered */
-  if (new URLSearchParams(location.search).has("record"))
-    document.documentElement.classList.add("rec");
+  var opts = new URLSearchParams(location.search.slice(1) + "&" + location.hash.slice(1));
+  if (opts.has("record")) document.documentElement.classList.add("rec");
 </script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
 <style>
@@ -626,7 +626,7 @@ sizeCanvas();
    ?speed=1.5     playback rate
    ?from=80       start at a wall-clock minute (e.g. skip to the last stretch)   */
 (function () {
-  const q = new URLSearchParams(location.search);
+  const q = new URLSearchParams(location.search.slice(1) + "&" + location.hash.slice(1));
   if (q.has("speed")) setSpeed(parseFloat(q.get("speed")) || 1);
   if (!q.has("record")) return;
   document.body.classList.add("recording");
